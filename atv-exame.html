@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nota de exame</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #eef2f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            background: #ffffff;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .header-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 10px;
+            padding: 0 10px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .question-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 12px;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+
+        .question-row:hover {
+            transform: scale(1.02);
+            background: #f1f5f9;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #357abd;
+        }
+
+        .result-card {
+            margin-top: 25px;
+            padding: 20px;
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-card h3 {
+            color: #065f46;
+            font-size: 1.4rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Avaliação de Alunos</h2>
+    
+    <div class="header-row">
+        <span>Peso</span>
+        <span>Gabarito</span>
+        <span>Resposta</span>
+    </div>
+    
+    <div id="questions-list">
+        </div>
+
+    <button onclick="examManager.calculate()">Calcular Resultado</button>
+
+    <div id="result-area" class="result-card">
+        <span style="color: #065f46; font-size: 0.9rem;">Nota Final</span>
+        <h3 id="final-grade">0.0</h3>
+    </div>
+</div>
+
+<script>
+    class Exams {
+        constructor(count) {
+            this.count = count;
+            this.init();
+        }
+
+        init() {
+            const list = document.getElementById('questions-list');
+            for (let i = 1; i <= this.count; i++) {
+                list.innerHTML += `
+                    <div class="question-row">
+                        <input type="number" id="w${i}" placeholder="Peso" value="2">
+                        <input type="text" id="g${i}" placeholder="Gabarito" maxlength="1">
+                        <input type="text" id="a${i}" placeholder="Aluno" maxlength="1">
+                    </div>`;
+            }
+        }
+
+        calculate() {
+            let score = 0;
+            for (let i = 1; i <= this.count; i++) {
+                const weight = parseFloat(document.getElementById(`w${i}`).value) || 0;
+                const correct = document.getElementById(`g${i}`).value.trim().toLowerCase();
+                const student = document.getElementById(`a${i}`).value.trim().toLowerCase();
+
+                if (correct === student && correct !== "") {
+                    score += weight;
+                }
+            }
+
+            this.display(score);
+        }
+
+        display(score) {
+            const area = document.getElementById('result-area');
+            const label = document.getElementById('final-grade');
+            area.style.display = 'block';
+            label.innerText = score.toFixed(1);
+        }
+    }
+    const examManager = new Exams(5);
+</script>
+
+</body>
+</html>
